@@ -1,4 +1,4 @@
-{% load static %}
+{% load static doodles %}
 
 <html>
 <head>
@@ -7,6 +7,7 @@
 	<link rel="stylesheet" href="{% static 'css/main.css' %}" type="text/css">
 	<link rel="stylesheet" href="{% static 'css/animation.css' %}" type="text/css">
 	<link rel="stylesheet" href="{% static 'css/show-work.css' %}" type="text/css">
+	<link rel="stylesheet" href="{% static 'css/doodles.css' %}" type="text/css">
 	<link rel="icon" type="image/x-icon" href="{{ icon.icon.url }}">
 	<link rel="shorcut icon" type="image/x-icon" href="{{ icon.icon.url }}">
 	<title>↑↑%</title>
@@ -34,7 +35,7 @@
 		</div>
 	</div>
 	<div class="work-title block-cursor">
-		<h2>{{ work.title }}</h2><br>
+		<h2>{{ work.title|work_doodles }}</h2><br>
 	</div>
 	<div class="" id="work-block-transition">
 		<div class="flex-container-work">
@@ -76,5 +77,6 @@
 {% include 'footer.html' %}
 <script type="module" charset="utf-8" src="{% static 'js/utilities.js' %}"></script>
 <script type="module" charset="utf-8" src="{% static 'js/image-slide.js' %}"></script>
+<script type="module" src="{% static 'js/doodles.js' %}"></script>
 </body>
 </html>

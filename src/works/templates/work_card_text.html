@@ -1,0 +1,12 @@
+{% load doodles %}
+<div class="work-title">
+	<a href="{% url 'show-work' work.work_id %}">
+		<h2 class="work-block-title">
+			{{ work.title|work_doodles }}
+			<div class="arrow-box work-block-arrow" style="float:right">
+				<div class="arrow" style="float:right"></div>
+			</div>
+		</h2>
+	</a>
+</div>
+<div class="work-summary"><p>{{ work.summary|work_doodles }}</p></div>

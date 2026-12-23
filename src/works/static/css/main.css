@@ -245,7 +245,10 @@ p{
   flex-direction: column;
   position: relative;
 }
-#workSummary{
+.work-summary{
+  max-width: 600px;
+}
+.work-summary > p{
   padding-bottom: 0;
 }
 .work-block-content{
@@ -648,8 +651,12 @@ h2 {
   flex-direction: column;
   position: relative;
 }
-#workSummary{
+.work-summary > p{
   padding-bottom: 10px;
+}
+:is(.work-title, .work-summary):has(.doodle-comment){
+  /* The single-column cards have no side padding for the curved arrows. */
+  padding-inline: 12px;
 }
 .work-block-content{
   width:100%;
