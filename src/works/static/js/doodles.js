@@ -70,7 +70,7 @@ const generators = new Map([
   ['double', { draw: double, duration: 450 }],
   ['box', { draw: box, duration: 550 }],
   ['cloud', { draw: cloud, duration: 650 }],
-  ['rays', { draw: w => `M ${w - 5} -2 l -1 -4 M ${w - 1} -1 l 3 -5 M ${w + 2} 2 l 4 -1`, duration: 250, last: true }],
+  ['rays', { draw: w => `M ${w - 5} 1 l -1 -4 M ${w - 1} 2 l 3 -5 M ${w + 2} 5 l 4 -1`, duration: 250, last: true }],
   ['arrow', { duration: 450, icon: 'M 19 2 C 18 10 11 13 2 10 M 8 7 L 2 10 L 6 15' }],
   ['note', { duration: 400, icon: `M 8 13.2 C 3 11 1 17 5 16.7 Q 8 16.5 8 13.2
     L 7.6 4 L 17 1.5 L 17.4 11 C 13 9 10 15 14.5 14.5 Q 17.7 14 17.4 11 M 8 6.6 L 17 4` }],
@@ -105,7 +105,7 @@ const comments = new Map();
 
 function addComment(element) {
   const paragraph = element.closest('p, h2, h4') || element.parentElement;
-  const container = element.closest('.work-title, .work-summary, .bio-text-s');
+  const container = element.closest('.work-title, .work-summary, .bio-text-s, .left-panel-links');
   if (!comments.has(container)) comments.set(container, []);
   const group = comments.get(container);
   const comment = document.createElement('span');
@@ -119,7 +119,16 @@ function addComment(element) {
   const previous = group.at(-1);
   const block = paragraph.closest('.work-title > a') || paragraph;
   const after = previous?.paragraph === paragraph ? previous.comment : block;
-  if (paragraph === bio) bio.append(comment);
+  if (container?.matches('.left-panel-links')) {
+    // Keep annotations out of the inline links, even when the links wrap.
+    let notes = container.querySelector('.doodle-link-notes');
+    if (!notes) {
+      notes = document.createElement('span');
+      notes.className = 'doodle-link-notes';
+      container.prepend(notes);
+    }
+    notes.append(comment);
+  } else if (paragraph === bio) bio.append(comment);
   else if (paragraph.matches('h4')) paragraph.append(comment);
   else after.after(comment);
   group.push({ element, paragraph, comment, arrow });
@@ -171,7 +180,55 @@ function inlineConnector(rect, origin, right) {
     + arrowhead(side * (x - cx), y - cy);
 }
 
+function layoutLinkComments(container, group) {
+  const links = [...container.querySelectorAll('.links-item')].flatMap(link => [...link.getClientRects()]);
+  if (!links.length) return;
+  const left = Math.min(...links.map(r => r.left)) - 12;
+  const right = Math.max(...links.map(r => r.right)) + 12;
+  for (const { element, comment, arrow } of group) {
+    const rect = element.getClientRects()[0];
+    if (!rect) continue;
+    const circle = element.dataset.doodle === 'circle';
+    const targetX = rect.left + rect.width * (circle ? .94 : .5);
+    if (circle && group.length === 1) {
+      // Keep a lone note near the arrow tip, even on a wide row.
+      const bounds = container.getBoundingClientRect();
+      const limit = (bounds.width - comment.offsetWidth) / 2;
+      const shift = targetX + 14 - (bounds.left + bounds.width / 2);
+      comment.style.left = Math.max(-limit, Math.min(shift, limit)) + 'px';
+    }
+    const origin = arrow.getBoundingClientRect();
+    if (rect.top >= links[0].bottom) {
+      // Approach a wrapped row from its outer edge, clear of the links above.
+      const row = links.filter(r => r.top < rect.bottom && r.bottom > rect.top);
+      const side = rect.left - row[0].left < row.at(-1).right - rect.right ? -1 : 1;
+      const x = (side < 0 ? rect.left : rect.right) + side * 9 - origin.left;
+      const y = rect.top + rect.height / 2 - origin.top;
+      const label = comment.getBoundingClientRect();
+      const turn = (side < 0 ? left : right) - origin.left;
+      const fromSide = side * turn > label.width / 2 + 10;
+      const startX = fromSide ? side * (label.width / 2 + 3) : 0;
+      const startY = fromSide ? -label.height / 2 : 0;
+      const path = `M ${startX} ${startY}
+        C ${turn} ${startY} ${turn} 4 ${turn} ${y / 2}
+        S ${turn} ${y} ${x} ${y}`;
+      arrow.replaceChildren(stroke(path + arrowhead(-side, 0)));
+      continue;
+    }
+    // Approach the circle's upper-right shoulder from above and to the right.
+    const x = targetX - origin.left;
+    const y = rect.top - origin.top - (circle ? 2 : 5);
+    const bend = x > 0 ? 1 : -1;
+    const cx = x + (circle ? 10 : bend * 6);
+    const cy = y * .55;
+    const startX = circle ? x * .45 + 10 : bend * 16;
+    const path = `M 0 0 C ${startX} 2 ${cx} ${cy} ${x} ${y}`;
+    arrow.replaceChildren(stroke(path + arrowhead(x - cx, y - cy)));
+  }
+}
+
 function layoutComments(container, group) {
+  if (container.matches('.left-panel-links')) return layoutLinkComments(container, group);
   const bounds = container.getBoundingClientRect();
   const space = container === bio && panel ? panel.getBoundingClientRect().right - bounds.right : 0;
   const wide = space >= 160;
@@ -254,7 +311,7 @@ for (const element of document.querySelectorAll('[data-doodle]')) {
 
   if (observer && (shape.duration || comment)) {
     // Each work card and homepage section starts its own sequence.
-    const section = element.closest('.work-block, #showWorkBody, .bio-text-s, .article-container, .landing-text');
+    const section = element.closest('.work-block, #showWorkBody, .bio-text-s, .article-container, .landing-text, .left-panel-links');
     const order = orders.get(section) || 0;
     orders.set(section, order + 1);
     const delay = order * 150;

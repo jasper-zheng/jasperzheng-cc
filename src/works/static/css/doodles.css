@@ -72,12 +72,52 @@
   transform: rotate(-4deg);
 }
 
-:is(.bio-text-s, .work-title, .work-summary) .doodle-comment {
+:is(.bio-text-s, .work-title, .work-summary, .doodle-link-notes) .doodle-comment {
   --doodle-duration: 350ms;
 }
 
-:is(.bio-text-s, .work-title, .work-summary) .doodle-comment > .doodle-ink {
+:is(.bio-text-s, .work-title, .work-summary, .doodle-link-notes) .doodle-comment > .doodle-ink {
   display: block;
+}
+
+/* Keep the links at their usual bottom offset unless the introduction
+   and notes need more height than the fixed sidebar can provide. */
+.left-panel-container:has(.doodle-link-notes) {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  margin: -14px;
+  padding: 14px;
+}
+
+.left-panel-links:has(.doodle-link-notes) {
+  position: relative;
+  bottom: auto;
+  margin-block: auto 9vh;
+  padding-top: 14px;
+}
+
+.doodle-link-notes {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: space-around;
+  gap: 6px 12px;
+  margin-bottom: 32px;
+  pointer-events: none;
+}
+
+.doodle-link-notes:has(> :only-child) {
+  margin-bottom: 18px;
+}
+
+.doodle-link-notes .doodle-comment {
+  max-width: 100%;
+  text-shadow: 0 0 3px #f5f5f5, 0 0 3px #f5f5f5;
+}
+
+.doodle-link-notes .doodle-comment > .doodle-ink {
+  left: 50%;
+  top: 100%;
 }
 
 :is(.bio-text-s:not(.doodle-margins), .work-title, .work-summary) .doodle-comment {

@@ -10,37 +10,15 @@ python manage.py runserver
 
 ## Doodles on the homepage, Works listing and individual work pages
 
-In Django Admin, open the current **Bio** and edit its **Texts** HTML field.
-Wrap a word, phrase or link in a `<span>` with one `data-doodle` value.
-Save the bio and reload the homepage to see the result.
+When editing an HTML field in Django Admin, wrap a word, phrase or link in a `<span>` with one `data-doodle` value.
 
 ```html
 <p>I build <span data-doodle="circle">interactive</span> tools for
 <span data-doodle="wave" data-note="my favourite part!">making music</span>.</p>
 ```
 
-### Work titles and summaries
-
-In Django Admin, open **Works**, select a work and edit **Work Title** or
-**Summary**. Plain text works as before. Wrap just the phrase in a span.
-The page supplies the heading or paragraph.
-
-**Work Title** appears on cards and the individual work page. Its
-120-character limit includes the markup.
-
-```html
-<span data-doodle="circle">↑↑↑%</span> - aestheticise chaotic dynamics in the physical world
-```
-
-**Summary** appears on work cards.
-
-```html
-A <span data-doodle="circle">sound installation</span> exploring
-<span data-doodle="wave" data-note="listen closely!">sound and light</span>.
-```
-
 All 12 types below work in both fields. Only doodle spans and their
-`data-doodle`, `data-note` and `data-waveform` attributes are supported.
+`data-doodle`, `data-note` attributes are supported.
 Other tags display as text. You can nest spans to combine effects.
 
 Save and reload **Works** (`/works/`). Works marked **Display in Home.html?**
@@ -67,19 +45,20 @@ Use the lowercase names below. You can repeat a type on as many spans as you lik
 | `network` | Three connected nodes | 550 ms | `<span data-doodle="network">AI systems</span>` |
 | `cursor` | Mouse pointer with click marks | 400 ms | `<span data-doodle="cursor">human-AI interaction</span>` |
 
-The older `<span data-doodle="wave" data-waveform>Music</span>` syntax still
-draws the static waveform. Unknown types leave the text undecorated.
-
 ### Handwritten notes
 
-**`data-doodle="note"` draws musical notes.** The optional **`data-note`**
-attribute adds a handwritten comment to any of the 12 doodles. Put both
-attributes on the same span. To annotate an existing link, wrap the entire
-anchor so its destination and styling stay intact.
+The optional **`data-note`** attribute adds a handwritten comment to any of the 12 doodles. Put both attributes on the same span. To annotate a bio link, wrap the entire anchor so its destination and styling stay intact.
 
 ```html
 <p>He released music under the name
 <span data-doodle="note" data-note="listen here!"><a href="https://open.spotify.com/artist/4VHsaIKWFpRd9xcYaD4u1P" target="_blank" class="actived-underline">Alaska Winter</a></span>.</p>
+```
+
+For homepage sidebar links, wrap the label inside the link. Notes appear
+above the group, with arrows pointing to the annotated labels.
+
+```html
+<a href="{{ portfolio_link.google_scholar }}" class="links-item" target="_blank">[<span data-doodle="circle" data-note="new article!">Google Scholar</span>]</a>
 ```
 
 - Keep comments short. They render as plain text. Use `&quot;` for double
