@@ -1,0 +1,154 @@
+@font-face {
+  font-family: Caveat;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/caveat-latin-500.woff2") format("woff2");
+}
+
+.doodle-anchor, .bio-text-s {
+  position: relative;
+}
+
+/* Reserve space only on the last line, keeping the icon with its word. */
+.doodle-icon {
+  padding-right: 1.35em;
+}
+
+/* Keep opening punctuation attached to short linked names. */
+.doodle-icon > a.actived-underline {
+  display: inline;
+  white-space: nowrap;
+}
+
+.doodle-ink {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+  fill: none;
+  stroke: #3659B8;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-doodle="sparkle"] > .doodle-ink,
+[data-doodle="double"] > .doodle-ink {
+  stroke-width: 1.15;
+}
+
+.doodle-comment {
+  display: block;
+  position: relative;
+  color: #3659B8;
+  font: 500 21px/1.1 Caveat, cursive;
+  overflow-wrap: anywhere;
+  --doodle-duration: 0ms;
+}
+
+.doodle-comment > span {
+  display: inline-block;
+  transform-origin: left center;
+  transform: rotate(-1deg);
+}
+
+.doodle-comment > .doodle-ink {
+  display: none;
+  top: 50%;
+}
+
+.doodle-margins .doodle-comment {
+  position: absolute;
+  top: var(--note-top);
+  left: calc(100% + 40px);
+  width: var(--note-width);
+}
+
+.doodle-margins .doodle-comment > span {
+  transform: rotate(-4deg);
+}
+
+:is(.bio-text-s, .work-title, .work-summary, .doodle-link-notes) .doodle-comment {
+  --doodle-duration: 350ms;
+}
+
+:is(.bio-text-s, .work-title, .work-summary, .doodle-link-notes) .doodle-comment > .doodle-ink {
+  display: block;
+}
+
+/* Keep the links at their usual bottom offset unless the introduction
+   and notes need more height than the fixed sidebar can provide. */
+.left-panel-container:has(.doodle-link-notes) {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  margin: -14px;
+  padding: 14px;
+}
+
+.left-panel-links:has(.doodle-link-notes) {
+  position: relative;
+  bottom: auto;
+  margin-block: auto 9vh;
+  padding-top: 14px;
+}
+
+.doodle-link-notes {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: space-around;
+  gap: 6px 12px;
+  margin-bottom: 32px;
+  pointer-events: none;
+}
+
+.doodle-link-notes:has(> :only-child) {
+  margin-bottom: 18px;
+}
+
+.doodle-link-notes .doodle-comment {
+  max-width: 100%;
+  text-shadow: 0 0 3px #f5f5f5, 0 0 3px #f5f5f5;
+}
+
+.doodle-link-notes .doodle-comment > .doodle-ink {
+  left: 50%;
+  top: 100%;
+}
+
+:is(.bio-text-s:not(.doodle-margins), .work-title, .work-summary) .doodle-comment {
+  padding-inline: 25px;
+}
+
+.doodle-comment.doodle-right {
+  text-align: right;
+}
+
+.doodle-right > .doodle-ink {
+  left: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .doodle-ink {
+    stroke-dasharray: 1 1.1;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset var(--doodle-duration, 0ms) ease-in-out var(--doodle-delay, 0ms);
+  }
+
+  .doodle-ink.doodle-pending,
+  .doodle-pending > .doodle-ink {
+    stroke-dashoffset: 1.05;
+  }
+
+  .doodle-comment > span {
+    transition: opacity 200ms ease-out calc(var(--doodle-delay, 0ms) + var(--doodle-duration));
+  }
+
+  .doodle-comment.doodle-pending > span {
+    opacity: 0;
+  }
+}
